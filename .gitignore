@@ -1,0 +1,91 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+ENV/
+conda-meta/
+
+# IDE and system files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs and experiment trackers
+logs/
+runs/
+wandb/
+tensorboard/
+events.out.tfevents*
+*.log
+
+# Deep learning artifacts
+samples/
+results/
+outputs/
+checkpoints/
+weights/
+pretrained/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+*_results*.csv
+ablation_*_results*.csv
+
+# Local datasets and generated data.
+# Keep the source-code package datasets/*.py tracked.
+data/
+dataset/
+raw_data/
+local_data/
+local_datasets/
+datasets/raw/
+datasets/data/
+datasets/**/input/
+datasets/**/target/
+
+# Large arrays, archives, and media
+*.npy
+*.npz
+*.mat
+*.h5
+*.hdf5
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig

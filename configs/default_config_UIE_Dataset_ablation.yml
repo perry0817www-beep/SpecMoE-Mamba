@@ -1,0 +1,36 @@
+# Experiment name
+exp_name: 
+dataset_root: /path/to/dataset
+
+# Training parameters
+valid_ratio: 0.1
+split_seed: 0
+crop_size: 256
+batch_size: 2
+num_workers: 8
+learning_rate: 2.0e-4
+epochs: 100
+
+# Model parameters
+model:
+  en_feature_num: 48
+  en_inter_num: 32
+  de_feature_num: 64
+  de_inter_num: 32
+
+# Loss parameters
+loss:
+  lam: 1.0
+  lam_p: 1.0
+  lam_lpips: 1.0
+  lam_lab: 0.000001
+  lam_lch: 0.01
+
+# Metrics parameters
+metrics:
+  crop_border: 4
+  only_test_y_channel: false
+  data_range: 1.0
+
+# Checkpoint
+resume: 
