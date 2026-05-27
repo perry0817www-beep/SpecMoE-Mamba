@@ -114,9 +114,3 @@ python eval_gflops.py
 
 This reports parameter count, THOP-based GFLOPs, additional selective-scan
 estimates, latency, and FPS for the ablation settings in `eval_gflops.py`.
-
-
-## Citation
-
-If this repository accompanies a paper, add the BibTeX entry here before
-publication.
