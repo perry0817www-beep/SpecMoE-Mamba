@@ -2,6 +2,7 @@ import os
 import time
 import math
 import copy
+from numbers import Integral
 from functools import partial
 from typing import Optional, Callable, Any
 from collections import OrderedDict
@@ -21,6 +22,13 @@ try:
     from .csm_triton import CrossScanTriton, CrossMergeTriton, CrossScanTriton1b1
 except:
     from csm_triton import CrossScanTriton, CrossMergeTriton, CrossScanTriton1b1
+
+
+def validate_moe_topk(value):
+    """Validate the number of retained responses in four-direction routing."""
+    if isinstance(value, bool) or not isinstance(value, Integral) or not 1 <= value <= 4:
+        raise ValueError("moe_topk must be an integer between 1 and 4")
+    return int(value)
 
 
 class CrossScan(torch.autograd.Function):
@@ -299,6 +307,7 @@ def cross_selective_scan(
     CrossMerge=CrossMerge,
     no_einsum=False,
     dt_low_rank=True,
+    moe_topk=2,
 ):
     B, D, H, W = x.shape
     D, N = A_logs.shape
@@ -355,7 +364,7 @@ def cross_selective_scan(
 
 
     if dir_gate is not None:
-        TOPK = 2
+        TOPK = validate_moe_topk(moe_topk)
         T = 1.0
         logits = dir_gate(x)
         prob = torch.softmax(logits / T, dim=1)
@@ -522,6 +531,7 @@ class SS2D(nn.Module):
         channel_first=False,
 
         use_moe=True,
+        moe_topk=2,
         **kwargs,
     ):
         kwargs.update(
@@ -530,6 +540,7 @@ class SS2D(nn.Module):
             dt_min=dt_min, dt_max=dt_max, dt_init=dt_init, dt_scale=dt_scale, dt_init_floor=dt_init_floor,
             initialize=initialize, forward_type=forward_type, channel_first=channel_first,
             use_moe=use_moe,
+            moe_topk=validate_moe_topk(moe_topk),
         )
         if forward_type.startswith("v0"):
             self.__initv0__(seq=("seq" in forward_type), **kwargs)
@@ -581,6 +592,7 @@ class SS2D(nn.Module):
         super().__init__()
         d_inner = int(ssm_ratio * d_model)
         dt_rank = math.ceil(d_model / 16) if dt_rank == "auto" else dt_rank
+        self.moe_topk = validate_moe_topk(kwargs.get("moe_topk", 2))
         self.d_conv = d_conv
         self.channel_first = channel_first
         Linear = Linear2d if channel_first else nn.Linear
@@ -905,6 +917,7 @@ class SS2D(nn.Module):
             channel_first=self.channel_first,
             out_norm_shape=getattr(self, "out_norm_shape", "v0"),
             dir_gate=getattr(self, "dir_gate", None),
+            moe_topk=self.moe_topk,
             **kwargs,
         )
 
@@ -1185,6 +1198,7 @@ class SpecMoEMambaBlock(nn.Module):
         post_norm: bool = False,
         use_ffn = True,
         _SS2D: type = SS2D,
+        moe_topk: int = 2,
         **kwargs,
     ):
         super().__init__()
@@ -1215,6 +1229,7 @@ class SpecMoEMambaBlock(nn.Module):
                     forward_type=forward_type,
                     channel_first=channel_first,
                     use_moe=use_moe,
+                    moe_topk=validate_moe_topk(moe_topk),
                 )
             else:
                 self.op = CNNBlock(hidden_dim)

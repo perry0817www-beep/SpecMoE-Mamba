@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .specmoe_mamba_layers import SpecMoEMambaBlock
+from .specmoe_mamba_layers import SpecMoEMambaBlock, validate_moe_topk
 
 
 
@@ -59,6 +59,7 @@ class SpecMoEMambaRestorationNet(nn.Module):
         use_dffn_freq=True,
         spatial_mode=None,
         use_spectral_stream=None,
+        moe_topk=2,
     ):
         super().__init__()
         self.use_multiscale_residual = use_multiscale_residual
@@ -70,7 +71,8 @@ class SpecMoEMambaRestorationNet(nn.Module):
         if use_spectral_stream is not None:
             use_dffn_freq = use_spectral_stream
 
-        blk_args = dict(use_mamba=use_mamba, use_moe=use_moe, use_dffn_freq=use_dffn_freq)
+        blk_args = dict(use_mamba=use_mamba, use_moe=use_moe, use_dffn_freq=use_dffn_freq,
+                        moe_topk=validate_moe_topk(moe_topk))
 
 
         self.encoder_level1 = nn.Sequential(*[SpecMoEMambaBlock(hidden_dim=dim, **blk_args) for _ in range(num_blocks[0])])

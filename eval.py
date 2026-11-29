@@ -725,6 +725,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--moe_k",
         type=int,
+        choices=(1, 2, 3, 4),
         default=2,
         help="Top-K 选择数量"
     )

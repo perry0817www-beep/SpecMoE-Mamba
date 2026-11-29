@@ -142,7 +142,8 @@ def main(args):
         use_multiscale_residual=True,
         spatial_mode=args.spatial_mode,
         use_moe=use_moe,
-        use_spectral_stream=use_spectral
+        use_spectral_stream=use_spectral,
+        moe_topk=args.moe_k,
     ).to(device)
 
     dataset_root = os.path.abspath(config['dataset_root'])
@@ -229,6 +230,8 @@ if __name__ == "__main__":
                         choices=['mamba', 'transformer', 'cnn','deformable'],
                         help='选择空间建模模式 (mamba为默认, transformer为对比组, cnn为基础组)')
 
+    parser.add_argument('--moe_k', type=int, choices=(1, 2, 3, 4), default=2,
+                        help='Number of directional responses retained per location')
     parser.add_argument('--disable_moe', action='store_true', help='关闭 MoE 门控')
     parser.add_argument('--disable_spectral', action='store_true', help='关闭 SBM-FFN 频谱流')
 

@@ -114,3 +114,14 @@ python eval_gflops.py
 
 This reports parameter count, THOP-based GFLOPs, additional selective-scan
 estimates, latency, and FPS for the ablation settings in `eval_gflops.py`.
+
+## Directional Top-K configuration
+
+`eval.py` and `train.py` accept `--moe_k {1,2,3,4}` (default: `2`).
+The Python model accepts `moe_topk=2`. This setting is passed to each AMM
+module and controls the actual location-wise selection and renormalization.
+All four directional SSM responses are computed before fusion. At K=4,
+all responses retain their learned router weights; they are not uniformly averaged.
+This option adds no parameters or buffers and does not change checkpoint keys.
+Changing K for evaluation changes fusion for that run; it does not reproduce
+separately trained ablation checkpoints or establish the provenance of published results.
